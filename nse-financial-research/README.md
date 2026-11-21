@@ -2,10 +2,11 @@
 
 ## Company industry and sector agent
 
-A lookup tool retrieves company industry/sector labels, and a Groq evaluator
-checks the company identity and evidence before saving the mapping and source URL.
-See [setup and run instructions](ai/README.md). AI code is organized into
-`ai/agent`, `ai/tools`, and `ai/github`, with tests in `ai/tests`.
+An earlier version described an optional company industry/sector lookup and
+Groq evaluator. Its `ai/` code, tests, setup instructions and requirements
+file are not present in the current tracked checkout, so that component cannot
+be run from this branch as-is. See the [system workflow guide](docs/system_workflow.md)
+for the available notebooks and dependency caveat.
 
 Study period: April 1, 2022 to December 31, 2024 (11 quarters).
 
@@ -21,13 +22,15 @@ using your own repository URL, or upload the notebook directly to Colab.
 
 This workflow separates **statistical investigation**, **development-stage model selection**, and **frozen final predictive evaluation**. Data acquisition remains upstream. The three analytical notebooks must be executed **01 → 02 → 03** against the **same source extract**.
 
+For a step-by-step explanation of the implemented tasks, notebook handoffs,
+outputs, setup and limitations, see the [system workflow guide](docs/system_workflow.md).
+
 ### Notebook inventory
 
-The active `notebooks/` folder has **five notebooks**: two acquisition notebooks and three analytical notebooks. The two superseded combined-analysis notebooks are archived under `notebooks/backup/`.
+The active `notebooks/` folder has **four notebooks**: one acquisition notebook and three analytical notebooks. The selected-filing notebook and two superseded combined-analysis notebooks are archived under `notebooks/backup/`.
 
 | Notebook | Role | Main outputs |
 | --- | --- | --- |
-| [Download_Selected_NSE_XML_2022_2024.ipynb](notebooks/Download_Selected_NSE_XML_2022_2024.ipynb) | Selected NSE XML download workflow; supplementary or alternate collection route. | Source XML files. |
 | [Nifty500_End_to_End_2022Q1_2025Q4_Runtime_Manifest.ipynb](notebooks/Nifty500_End_to_End_2022Q1_2025Q4_Runtime_Manifest.ipynb) | Main Nifty 500 acquisition, manifest generation, XBRL parsing, provenance and quarterly panel construction. The name's 2022Q1–2025Q4 range is intended acquisition scope, **not verified analytical coverage**. | XML, manifest and standardized financial panel outputs. |
 | **[01_Data_Preparation_and_Statistical_Tests.ipynb](notebooks/01_Data_Preparation_and_Statistical_Tests.ipynb)** | **EDA, feature–target relationship analysis, statistical inference and preliminary RQ1–RQ4 assessment**: quality checks, exact next-quarter PAT growth, single-feature Spearman/Pearson associations, median target profiles by quantile, prespecified two-feature quantile-grid heatmaps, sample-size planning, RQ1 joint associations, RQ2 coefficient tests, RQ3 temporal suitability diagnostics, RQ4 nested engineered-feature OLS test with company-clustered uncertainty, and development-only target-definition/base-PAT sensitivity. **No predictive model ranking or holdout feature-gain claim**. | `statistical_outputs/prepared_company_quarters.csv`, `statistical_outputs/handoff_manifest.json`, `statistical_outputs/statistical_tests/` (including RQ1–RQ4 statistical results), `statistical_outputs/feature_target_eda/` (correlation table, per-feature profiles, interaction-grid tables and PNG charts), `statistical_outputs/target_sensitivity/` (target-definition and PAT-regime summaries). |
 | **[02_Model_Training_and_Validation.ipynb](notebooks/02_Model_Training_and_Validation.ipynb)** | **Leakage-aware model training, tuning and validation**: zero-growth and historical-median baselines, Linear Regression, Ridge, Random Forest, Gradient Boosting and robust regressors. Includes development-only expanding-origin baseline checks. All selection uses training/validation periods only; held-out test targets are not used in optimization. | `model_outputs/validation_trials.csv`, `validation_predictions.csv`, `walk_forward_baseline_predictions.csv`, `walk_forward_baseline_by_quarter.csv`, `walk_forward_baseline_summary.csv`, `selection_manifest.json`, fitted training-stage pipelines. |
@@ -76,11 +79,11 @@ Correlations, bin profiles and pair heatmaps do **not** imply causation, signifi
 
 ### Archived notebooks and historical Colab setup
 
-The two `Nifty500_Statistical_Analysis*.ipynb` notebooks predate the three-stage workflow and contain overlapping analysis code. They have been moved intact to [`notebooks/backup/`](notebooks/backup/) to keep the active notebook folder focused. They are retained for traceability and regression comparisons, not as mandatory stages. The older run-order instructions below also mention `02_extract_financials.ipynb`, `03_validate_and_review_scope.ipynb` and `04_build_research_panel.ipynb`, which are not present among the current files listed in `notebooks/`. Those instructions are historical, not the canonical execution path.
+The [selected-filing notebook](notebooks/backup/Download_Selected_NSE_XML_2022_2024.ipynb) and the two `Nifty500_Statistical_Analysis*.ipynb` notebooks are archived under [`notebooks/backup/`](notebooks/backup/). They are retained for reference, not as mandatory stages. The older run-order instructions below also mention `02_extract_financials.ipynb`, `03_validate_and_review_scope.ipynb` and `04_build_research_panel.ipynb`, which are not present among the current files listed in `notebooks/`. Those instructions are historical, not the canonical execution path.
 
 ## Legacy Colab run order (historical; see current workflow above)
 
-1. notebooks/Download_Selected_NSE_XML_2022_2024.ipynb:
+1. notebooks/backup/Download_Selected_NSE_XML_2022_2024.ipynb:
    upload data/manifests/download_manifest.csv when prompted. XML files
    are saved under /content/drive/MyDrive/nse_xml_2022_2024.
    Skip downloading if this folder already contains your downloaded files.
